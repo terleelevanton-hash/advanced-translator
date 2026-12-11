@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор — выражения, формулы, деньги, единицы</title>
+  <meta name="description" content="Инженерный калькулятор в браузере: выражения и функции, геометрические формулы, кредит, вклад, НДС, конвертер единиц. Без регистрации и сервера.">
+  <meta name="theme-color" content="#f2efe8">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="29" height="29" rx="8.5"></rect>
+      <path d="M9 10l5 5M14 10l-5 5"></path>
+      <path d="M18 11.5h5M18 15.5h5"></path>
+      <path d="M9 20.5h10M9 24.5h10"></path>
+    </svg>
+    <div>
+      <h1>Калькулятор</h1>
+      <p class="tagline">выражения · формулы · деньги · единицы</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="version">v1.2</span>
+    <button id="themeToggle" class="pill-btn" type="button" title="Светлая или тёмная тема">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="theme-icon">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+      </svg>
+      <span>Тема</span>
+    </button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <section class="calc card" aria-label="Калькулятор">
+    <div class="calc-meta">
+      <button id="angleToggle" class="pill" type="button" title="Переключить градусы и радианы">DEG</button>
+      <button id="invToggle" class="pill" type="button" title="Обратные тригонометрические функции">inv</button>
+      <span id="memoryChip" class="mem-chip" hidden></span>
+      <span class="spacer"></span>
+      <span id="hintFlash" class="hint-flash" aria-live="polite"></span>
+    </div>
+
+    <div class="display">
+      <input id="expression" type="text" inputmode="text" autocomplete="off" autocapitalize="off"
+             spellcheck="false" maxlength="200" placeholder="0"
+             aria-label="Выражение">
+      <div id="preview" class="preview">0</div>
+    </div>
+
+    <div class="memory-row">
+      <button class="mem" type="button" data-mem="mc" title="Очистить память">MC</button>
+      <button class="mem" type="button" data-mem="mr" title="Вставить из памяти">MR</button>
+      <button class="mem" type="button" data-mem="mplus" title="Прибавить к памяти">M+</button>
+      <button class="mem" type="button" data-mem="mminus" title="Вычесть из памяти">M−</button>
+      <span class="spacer"></span>
+      <button id="copyBtn" class="mem copy" type="button" title="Скопировать результат">копировать</button>
+    </div>
+
+    <div class="keypad" id="keypad">
+      <button class="key fn" type="button" data-insert="sin(" data-alt-insert="asin(" data-alt-label="asin" title="Синус">sin</button>
+      <button class="key fn" type="button" data-insert="cos(" data-alt-insert="acos(" data-alt-label="acos" title="Косинус">cos</button>
+      <button class="key fn" type="button" data-insert="tan(" data-alt-insert="atan(" data-alt-label="atan" title="Тангенс">tan</button>
+      <button class="key fn" type="button" data-insert="ln(" title="Натуральный логарифм">ln</button>
+      <button class="key fn" type="button" data-insert="lg(" title="Десятичный логарифм">lg</button>
+
+      <button class="key fn" type="button" data-insert="sqrt(" title="Квадратный корень">√</button>
+      <button class="key fn" type="button" data-insert="^2" title="Квадрат">x²</button>
+      <button class="key fn" type="button" data-insert="^" title="Степень">xʸ</button>
+      <button class="key fn" type="button" data-action="reciprocal" title="Обратное число">1/x</button>
+      <button class="key fn" type="button" data-action="absolute" title="Модуль выражения">|x|</button>
+
+      <button class="key fn" type="button" data-insert="(">(</button>
+      <button class="key fn" type="button" data-insert=")">)</button>
+      <button class="key fn" type="button" data-insert="pi" title="Число π">π</button>
+      <button class="key fn" type="button" data-insert="e" title="Число e">e</button>
+      <button class="key fn" type="button" data-insert="%" title="Процент">%</button>
+
+      <button class="key" type="button" data-insert="7">7</button>
+      <button class="key" type="button" data-insert="8">8</button>
+      <button class="key" type="button" data-insert="9">9</button>
+      <button class="key op" type="button" data-insert="÷" title="Разделить">÷</button>
+      <button class="key clear" type="button" data-action="backspace" title="Стереть символ">⌫</button>
+
+      <button class="key" type="button" data-insert="4">4</button>
+      <button class="key" type="button" data-insert="5">5</button>
+      <button class="key" type="button" data-insert="6">6</button>
+      <button class="key op" type="button" data-insert="×" title="Умножить">×</button>
+      <button class="key clear" type="button" data-action="clear" title="Очистить всё">C</button>
+
+      <button class="key" type="button" data-insert="1">1</button>
+      <button class="key" type="button" data-insert="2">2</button>
+      <button class="key" type="button" data-insert="3">3</button>
+      <button class="key op" type="button" data-insert="−" title="Вычесть">−</button>
+      <button class="key fn" type="button" data-insert="ans" title="Прошлый результат">ans</button>
+
+      <button class="key" type="button" data-action="sign" title="Сменить знак">±</button>
+      <button class="key" type="button" data-insert="0">0</button>
+      <button class="key" type="button" data-insert=".">,</button>
+      <button class="key op" type="button" data-insert="+">+</button>
+      <button class="key eq" type="button" data-action="equals" title="Посчитать">=</button>
+    </div>
+
+    <p class="hint">
+      Enter — посчитать, <kbd>↑</kbd> — прошлое выражение, <kbd>Esc</kbd> — очистить.
+    </p>
+
+    <details class="help">
+      <summary>Что можно писать в строке</summary>
+      <div class="help-body">
+        <p>Обычная запись: <code>2 + 2 * 2</code>, скобки, <code>^</code> для степени,
+          <code>!</code> для факториала, <code>%</code> для процентов. Углы переключаются
+          между градусами и радианами в кнопке DEG.</p>
+        <p>Функции: <code>sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh</code>,
+          <code>sqrt cbrt abs exp ln lg log log2</code>,
+          <code>round floor ceil sign mod fact gcd lcm</code>,
+          <code>min max avg comb perm root</code>.</p>
+        <p>Константы: <code>pi</code>, <code>e</code>, <code>tau</code>, <code>phi</code>;
+          прошлый результат — <code>ans</code>.
+          Несколько аргументов разделяются точкой с запятой: <code>log(8; 2)</code>,
+          <code>root(27; 3)</code>.</p>
+        <p>Неявное умножение работает: <code>2pi</code>, <code>3(4+5)</code>.
+          Проценты считаются по-человечески: <code>200 + 10%</code> — это 220.</p>
+      </div>
+    </details>
+  </section>
+
+  <aside class="panel card">
+    <nav class="tabs" role="tablist" aria-label="Дополнительные разделы">
+      <button class="tab active" type="button" role="tab" data-tab="history" aria-selected="true">История</button>
+      <button class="tab" type="button" role="tab" data-tab="formulas" aria-selected="false">Формулы</button>
+      <button class="tab" type="button" role="tab" data-tab="finance" aria-selected="false">Деньги</button>
+      <button class="tab" type="button" role="tab" data-tab="units" aria-selected="false">Единицы</button>
+    </nav>
+
+    <div class="tab-body">
+
+      <section class="tab-pane active" id="tab-history" role="tabpanel">
+        <div class="pane-head">
+          <h2>История</h2>
+          <button id="clearHistory" class="link-btn" type="button">очистить</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+        <p id="historyEmpty" class="empty-note">Пока пусто. Посчитайте что-нибудь — записи появятся здесь.</p>
+      </section>
+
+      <section class="tab-pane" id="tab-formulas" role="tabpanel">
+        <div class="pane-head">
+          <h2>Формулы</h2>
+          <span class="pane-note">подставьте свои числа</span>
+        </div>
+        <div id="formulasList" class="formulas"></div>
+      </section>
+
+      <section class="tab-pane" id="tab-finance" role="tabpanel">
+        <div class="pane-head">
+          <h2>Быстрые расчёты</h2>
+          <span class="pane-note">в рублях</span>
+        </div>
+
+        <article class="money-card">
+          <h3>НДС</h3>
+          <div class="segmented" role="group" aria-label="Режим НДС">
+            <button type="button" class="seg active" data-vat-mode="add">начислить</button>
+            <button type="button" class="seg" data-vat-mode="extract">выделить</button>
+          </div>
+          <div class="money-fields">
+            <label>Сумма, ₽<input id="vatAmount" type="text" inputmode="decimal" value="1000"></label>
+            <label>Ставка, %<input id="vatRate" type="text" inputmode="decimal" value="20"></label>
+          </div>
+          <div class="sum-list">
+            <div class="sum"><span>Без НДС</span><b id="vatNet">—</b></div>
+            <div class="sum"><span>НДС</span><b id="vatValue">—</b></div>
+            <div class="sum total"><span>С НДС</span><b id="vatTotal">—</b></div>
+          </div>
+        </article>
+
+        <article class="money-card">
+          <h3>Скидка</h3>
+          <div class="money-fields">
+            <label>Цена, ₽<input id="discountPrice" type="text" inputmode="decimal" value="2500"></label>
+            <label>Скидка, %<input id="discountPercent" type="text" inputmode="decimal" value="15"></label>
+          </div>
+          <div class="sum-list">
+            <div class="sum"><span>Экономия</span><b id="discountValue">—</b></div>
+            <div class="sum total"><span>К оплате</span><b id="discountFinal">—</b></div>
+          </div>
+        </article>
+
+        <article class="money-card">
+          <h3>Вклад</h3>
+          <div class="money-fields">
+            <label>Сумма, ₽<input id="depositAmount" type="text" inputmode="decimal" value="100000"></label>
+            <label>Ставка, % год.<input id="depositRate" type="text" inputmode="decimal" value="12"></label>
+            <label>Срок, лет<input id="depositYears" type="text" inputmode="decimal" value="1"></label>
+            <label>Капитализация
+              <select id="depositPeriod">
+                <option value="12" selected>ежемесячно</option>
+                <option value="4">ежеквартально</option>
+                <option value="1">раз в год</option>
+                <option value="365">каждый день</option>
+                <option value="0">без капитализации</option>
+              </select>
+            </label>
+          </div>
+          <div class="sum-list">
+            <div class="sum"><span>Доход</span><b id="depositIncome">—</b></div>
+            <div class="sum"><span>Эффективная ставка</span><b id="depositEffective">—</b></div>
+            <div class="sum total"><span>В конце срока</span><b id="depositTotal">—</b></div>
+          </div>
+        </article>
+
+        <article class="money-card">
+          <h3>Кредит</h3>
+          <div class="money-fields">
+            <label>Сумма, ₽<input id="loanAmount" type="text" inputmode="decimal" value="500000"></label>
+            <label>Ставка, % год.<input id="loanRate" type="text" inputmode="decimal" value="16"></label>
+            <label>Срок, мес.<input id="loanMonths" type="text" inputmode="decimal" value="36"></label>
+          </div>
+          <div class="sum-list">
+            <div class="sum"><span>Платёж в месяц</span><b id="loanPayment">—</b></div>
+            <div class="sum"><span>Переплата</span><b id="loanOverpay">—</b></div>
+            <div class="sum total"><span>Всего банку</span><b id="loanTotal">—</b></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="tab-pane" id="tab-units" role="tabpanel">
+        <div class="pane-head">
+          <h2>Конвертер</h2>
+          <span class="pane-note">длина, масса, температура…</span>
+        </div>
+        <label class="wide-field">Категория
+          <select id="unitCategory"></select>
+        </label>
+        <div class="conv">
+          <div class="conv-col">
+            <label for="unitFrom">Из</label>
+            <select id="unitFrom"></select>
+            <input id="unitValue" type="text" inputmode="decimal" value="1" aria-label="Значение">
+          </div>
+          <button id="unitSwap" class="swap" type="button" title="Поменять единицы местами">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 7h11l-3-3M17 17H6l3 3"></path>
+            </svg>
+          </button>
+          <div class="conv-col">
+            <label for="unitTo">В</label>
+            <select id="unitTo"></select>
+            <output id="unitResult" class="conv-result">—</output>
+          </div>
+        </div>
+        <p class="table-note">1 КБ = 1024 байта, галлон и пинта — американские, баррель — нефтяной.</p>
+      </section>
+
+    </div>
+  </aside>
+
+</main>
+
+<footer class="foot">
+  <span>Считает локально в браузере. История и память хранятся только в localStorage.</span>
+  <span class="dot">·</span>
+  <span>2026</span>
+</footer>
+
+<script src="js/expressions.js"></script>
+<script src="js/units.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/finance.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
